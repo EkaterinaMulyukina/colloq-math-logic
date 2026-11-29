@@ -1,0 +1,113 @@
+:root {
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: #182735;
+  background: #f2f5f7;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  box-sizing: border-box;
+  max-width: 72rem;
+  margin: auto;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+
+h1, h2, h3, h4, p {
+  margin: 0 0 0.65rem;
+}
+
+form, article {
+  background: #fff;
+  border: 1px solid #ccd7de;
+  border-radius: 0.6rem;
+  padding: 1rem;
+}
+
+section, article + article, #control-run {
+  margin-top: 1rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+}
+
+select, textarea, button {
+  box-sizing: border-box;
+  font: inherit;
+  border: 1px solid #8b9ba8;
+  border-radius: 0.35rem;
+  padding: 0.45rem;
+}
+
+select, textarea {
+  display: block;
+  width: 100%;
+  color: inherit;
+  background: #fff;
+}
+
+textarea, pre, code {
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+textarea {
+  margin: 0.3rem 0 0.8rem;
+  resize: vertical;
+  tab-size: 2;
+}
+
+button {
+  color: #16446b;
+  background: #f0f6fc;
+  cursor: pointer;
+}
+
+#submit {
+  color: #fff;
+  background: #16446b;
+  padding-inline: 1rem;
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid #09729a;
+  outline-offset: 2px;
+}
+
+pre {
+  padding: 0.65rem;
+  background: #f2f5f7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+table {
+  border-collapse: collapse;
+  text-align: left;
+}
+
+th, td {
+  padding: 0.35rem 0.7rem;
+  border-bottom: 1px solid #ccd7de;
+  overflow-wrap: anywhere;
+}
+
+.proved { color: #206740; }
+.failed { color: #9e2d27; }
+.unknown { color: #7a5018; }

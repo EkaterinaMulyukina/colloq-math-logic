@@ -1,0 +1,31 @@
+function gcd(a: int, b: int) returns (g: int)
+locals (i: int)
+requires a >= 1 and 1 <= b and b <= 8
+ensures 1 <= g and g <= b and a % g == 0 and b % g == 0
+  and (a % 2 == 0 and b % 2 == 0 -> g >= 2)
+  and (a % 3 == 0 and b % 3 == 0 -> g >= 3)
+  and (a % 4 == 0 and b % 4 == 0 -> g >= 4)
+  and (a % 5 == 0 and b % 5 == 0 -> g >= 5)
+  and (a % 6 == 0 and b % 6 == 0 -> g >= 6)
+  and (a % 7 == 0 and b % 7 == 0 -> g >= 7)
+  and (a % 8 == 0 and b % 8 == 0 -> g >= 8)
+{
+  g := 1;
+  i := 1;
+  while i < b
+  invariant 1 <= i and i <= b and b <= 8 and a >= 1
+    and 1 <= g and g <= i and a % g == 0 and b % g == 0
+    and (2 <= i and a % 2 == 0 and b % 2 == 0 -> g >= 2)
+    and (3 <= i and a % 3 == 0 and b % 3 == 0 -> g >= 3)
+    and (4 <= i and a % 4 == 0 and b % 4 == 0 -> g >= 4)
+    and (5 <= i and a % 5 == 0 and b % 5 == 0 -> g >= 5)
+    and (6 <= i and a % 6 == 0 and b % 6 == 0 -> g >= 6)
+    and (7 <= i and a % 7 == 0 and b % 7 == 0 -> g >= 7)
+    and (8 <= i and a % 8 == 0 and b % 8 == 0 -> g >= 8)
+  {
+    i := i + 1;
+    if a % i == 0 and b % i == 0 {
+      g := i + 1;
+    }
+  }
+}

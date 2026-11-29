@@ -1,0 +1,35 @@
+function simplify(num: int, den: int) returns (n: int, d: int)
+requires 1 <= den and den <= 8
+ensures 1 <= d and d <= den and n * den == num * d
+  and not (n % 2 == 0 and d % 2 == 0)
+  and not (n % 3 == 0 and d % 3 == 0)
+  and not (n % 5 == 0 and d % 5 == 0)
+  and not (n % 7 == 0 and d % 7 == 0)
+{
+  n := num;
+  d := den;
+  while (n % 2 == 0 and d % 2 == 0)
+    or (n % 3 == 0 and d % 3 == 0)
+    or (n % 5 == 0 and d % 5 == 0)
+    or (n % 7 == 0 and d % 7 == 0)
+  invariant 1 <= d and d <= den and den <= 8 and n * den == num * d
+  {
+    if n % 2 == 0 and d % 2 == 0 {
+      n := n div 2;
+      d := d div 2;
+    } else {
+      if n % 3 == 0 and d % 3 == 0 {
+        n := n div 3;
+        d := d div 3;
+      } else {
+        if n % 5 == 0 and d % 5 == 0 {
+          n := n div 5;
+          d := d div 5;
+        } else {
+          n := n div 7;
+          d := d div 7;
+        }
+      }
+    }
+  }
+}

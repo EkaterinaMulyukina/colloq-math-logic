@@ -1,0 +1,10 @@
+function invert(flag: bool) returns (result: bool)
+requires true
+ensures result == not flag
+{
+  if flag {
+    result := false;
+  } else {
+    result := true;
+  }
+}

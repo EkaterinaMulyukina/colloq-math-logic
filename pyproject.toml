@@ -1,0 +1,20 @@
+[project]
+name = "discrete-math-verifier"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "pydantic>=2,<3",
+    "uvicorn>=0.30,<1",
+    "z3-solver==5.3.3.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.15,<3",
+    "pytest>=8,<10",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

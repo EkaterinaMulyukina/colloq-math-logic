@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Частичная корректность программ</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --paper: #101b28;
+      --ink: #f3f6fb;
+      --muted: #becbda;
+      --accent: #8beadd;
+      --error: #ffbaab;
+      --panel: #192a3c;
+      font-family: system-ui, sans-serif;
+      font-size: clamp(15px, min(2.45vw, 4.2vh), 34px);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    main { margin: auto; max-width: 53rem; padding: 0 2rem; }
+    .slide { min-height: 88dvh; align-content: center; padding-block: 1.1rem; }
+    h1, h2 { margin: 0 0 .65em; line-height: 1.08; text-wrap: balance; }
+    h1 { font-size: 2.8rem; }
+    h2 { font-size: 1.9rem; }
+    p, li { line-height: 1.35; }
+    p { margin: .55em 0; }
+    li + li { margin-top: .45em; }
+    .subtitle { color: var(--muted); font-size: 1.15rem; }
+    .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+    .panel, pre { border-radius: .35rem; background: var(--panel); padding: .65rem .85rem; }
+    .panel h3 { font-size: 1rem; margin: 0 0 .35em; color: var(--accent); }
+    .panel p { margin: .3em 0; }
+    .math { color: var(--accent); font-weight: 650; }
+    .error { color: var(--error); font-weight: 650; }
+    pre { font: .71rem/1.36 ui-monospace, Consolas, monospace; overflow: auto; margin: .55em 0; }
+    code { font-family: ui-monospace, Consolas, monospace; }
+    nav { display: flex; justify-content: flex-end; gap: .5rem; align-items: center; padding: 0 0 1rem; color: var(--muted); font-size: .65rem; }
+    button { padding: .35em .65em; border: 1px solid var(--muted); border-radius: .25rem; background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: default; }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    [hidden] { display: none; }
+    @media (max-width: 700px) {
+      main { padding-inline: 1rem; }
+      .columns { grid-template-columns: 1fr; }
+    }
+    @media print {
+      @page { size: A4 landscape; margin: 15mm; }
+      :root { color-scheme: light; font-size: 18pt; --paper: white; --ink: black; --muted: #304356; --accent: #07594f; --error: #8b1d15; --panel: #f0f3f5; }
+      main { max-width: none; padding: 0; }
+      .slide, .slide[hidden] { display: block; min-height: 0; padding: 8mm 0 0; break-after: page; }
+      .slide:last-of-type { break-after: auto; }
+      nav { display: none; }
+      pre { overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <section class="slide" aria-labelledby="title">
+    <h1 id="title">Частичная корректность программ</h1>
+    <p class="subtitle">От аннотированной функции к доказательству или контрмодели</p>
+    <p class="math">{P} S {Q}</p>
+    <p>Если начальное состояние удовлетворяет <i>P</i> и функция завершилась нормально, результат удовлетворяет <i>Q</i>.</p>
+  </section>
+
+  <section class="slide" aria-labelledby="derivative">
+    <h2 id="derivative">Производная многочлена</h2>
+    <p class="math">[a₀, a₁, a₂, a₃] → [a₁, 2a₂, 3a₃]</p>
+    <pre><code>function derivative(p: poly) returns (dp: poly)
+requires len(p) == 4
+ensures len(dp) == 3
+  and coeff(dp, 0) == coeff(p, 1)
+  and coeff(dp, 1) == 2 * coeff(p, 2)
+  and coeff(dp, 2) == 3 * coeff(p, 3)
+{
+  dp := zero_poly(3);
+  dp := set_coeff(dp, 0, coeff(p, 1));
+  dp := set_coeff(dp, 1, 2 * coeff(p, 2));
+  dp := set_coeff(dp, 2, 3 * coeff(p, 3));
+}</code></pre>
+    <p>Подстановка через присваивания даёт условие <code>entry</code>. Его отрицание невыполнимо.</p>
+  </section>
+
+  <section class="slide" aria-labelledby="countermodel">
+    <h2 id="countermodel">Контрмодель и воспроизводимая ошибка</h2>
+    <p>Меняем последнее присваивание на <code class="error">2 * coeff(p, 3)</code>.</p>
+    <div class="columns">
+      <section class="panel">
+        <h3>Модель Z3 для отрицания <code>entry</code></h3>
+        <p><code>p = [1, 1, 1, 1]</code></p>
+        <p>На этом входе условие о последнем коэффициенте нарушается.</p>
+      </section>
+      <section class="panel">
+        <h3>Проверка на другом входе</h3>
+        <p>Вход <code>[1/2, −3, 2/3, 5/2]</code></p>
+        <p>Результат <code>[−3, 4/3, <span class="error">5</span>]</code></p>
+        <p>Контракт <code>[−3, 4/3, <strong>15/2</strong>]</code></p>
+      </section>
+    </div>
+  </section>
+
+  <section class="slide" aria-labelledby="invariant">
+    <h2 id="invariant">Что теряется при ослаблении инварианта</h2>
+    <pre><code>requires n &gt;= 0
+ensures r == n
+{
+  r := 0;
+  while r &lt; n invariant 0 &lt;= r and r &lt;= n {
+    r := r + 1;
+  }
+}</code></pre>
+    <div class="columns">
+      <section class="panel">
+        <h3>Инвариант 0 ≤ r ≤ n</h3>
+        <p>Истинен при входе и сохраняется. При выходе <i>r</i> ≥ <i>n</i>, значит <i>r</i> = <i>n</i>.</p>
+      </section>
+      <section class="panel">
+        <h3>Инвариант 0 ≤ r</h3>
+        <p><i>n</i> = 1, <i>r</i> = 2 опровергает формулу выхода. При запуске с <i>n</i> = 1 счётчик завершится на <i>r</i> = 1.</p>
+      </section>
+    </div>
+  </section>
+
+  <section class="slide" aria-labelledby="results">
+    <h2 id="results">Как читать результат</h2>
+    <ul>
+      <li><strong>Доказано.</strong> Выполнены все условия верификации. Постусловие гарантировано при нормальном завершении.</li>
+      <li><strong>Найден контрпример.</strong> Модель опровергает конкретное условие. Для состояния цикла достижимость нужно проверять отдельно.</li>
+      <li><strong>Результат неизвестен.</strong> Примеры причин — тайм-аут Z3, неподдерживаемый фрагмент или иррациональная модель для <code>rat</code>.</li>
+    </ul>
+    <p class="subtitle">Завершение цикла требует отдельного доказательства, например через убывание <i>n</i> − <i>r</i> в счётчике.</p>
+  </section>
+
+  <nav aria-label="Управление слайдами" hidden>
+    <button type="button" id="back">Назад</button>
+    <span id="page" role="status"></span>
+    <button type="button" id="next">Далее</button>
+  </nav>
+</main>
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const controls = document.querySelector('nav');
+  const back = document.getElementById('back');
+  const next = document.getElementById('next');
+  const page = document.getElementById('page');
+  let current = 0;
+
+  function show(index) {
+    current = Math.max(0, Math.min(index, slides.length - 1));
+    slides.forEach((slide, position) => { slide.hidden = position !== current; });
+    back.disabled = current === 0;
+    next.disabled = current === slides.length - 1;
+    page.textContent = `${current + 1} из ${slides.length}`;
+  }
+
+  back.addEventListener('click', () => show(current - 1));
+  next.addEventListener('click', () => show(current + 1));
+  document.addEventListener('keydown', (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const targets = {
+      ArrowLeft: current - 1, PageUp: current - 1,
+      ArrowRight: current + 1, PageDown: current + 1,
+      Home: 0, End: slides.length - 1,
+    };
+    if (Object.hasOwn(targets, event.key)) {
+      event.preventDefault();
+      show(targets[event.key]);
+    }
+  });
+  show(0);
+  controls.hidden = false;
+</script>
+</body>
+</html>

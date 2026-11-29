@@ -1,0 +1,12 @@
+function derivative(p: poly) returns (dp: poly)
+requires len(p) == 4
+ensures len(dp) == 3
+  and coeff(dp, 0) == coeff(p, 1)
+  and coeff(dp, 1) == 2 * coeff(p, 2)
+  and coeff(dp, 2) == 3 * coeff(p, 3)
+{
+  dp := zero_poly(3);
+  dp := set_coeff(dp, 0, coeff(p, 1));
+  dp := set_coeff(dp, 1, 2 * coeff(p, 2));
+  dp := set_coeff(dp, 2, 2 * coeff(p, 3));
+}

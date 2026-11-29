@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Проверка программ</title>
+    <link rel="stylesheet" href="./static/verifier/editor.css">
+    <script type="module" src="./static/verifier/editor.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Проверка программ</h1>
+      <form id="verify">
+        <div class="toolbar">
+          <label>Пример
+            <select id="examples" disabled>
+              <option value="">Выберите программу</option>
+            </select>
+          </label>
+          <label>Решатель
+            <select id="solver" name="solver">
+              <option value="z3">Z3</option>
+              <option value="dpll">DPLL</option>
+            </select>
+          </label>
+        </div>
+        <p id="example-status" role="status" hidden></p>
+        <label for="source">Аннотированная программа</label>
+        <textarea id="source" name="source" rows="16" spellcheck="false" required></textarea>
+        <button id="submit" type="submit">Проверить</button>
+      </form>
+      <article id="control-run" aria-labelledby="control-run-title" hidden>
+        <h2 id="control-run-title">Контрольный запуск</h2>
+        <p id="control-run-verdict"></p>
+        <h3>Вход</h3>
+        <pre id="control-run-input"></pre>
+        <h3>Выход</h3>
+        <pre id="control-run-output"></pre>
+      </article>
+      <section aria-labelledby="results-title">
+        <h2 id="results-title">Результаты проверки</h2>
+        <p id="status" role="status">Здесь появятся результаты проверки.</p>
+        <div id="checks"></div>
+      </section>
+    </main>
+  </body>
+</html>

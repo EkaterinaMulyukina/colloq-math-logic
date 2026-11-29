@@ -1,0 +1,13 @@
+{
+  "program": "inc",
+  "status": "failed",
+  "checks": [
+    {
+      "id": "entry",
+      "kind": "entry",
+      "line": 1,
+      "formula": "((x >= 0) -> ((x - 1) > x))",
+      "result": {"status": "failed", "model": {"x": 0}}
+    }
+  ]
+}
